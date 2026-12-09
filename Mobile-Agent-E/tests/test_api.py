@@ -39,6 +39,20 @@ class UsageTrackingTest(unittest.TestCase):
         self.assertAlmostEqual(usage["cache_read_token_price"], 0.000024)
         self.assertIsNone(usage["cache_write_token_price"])
 
+    def test_m4_usd_pricing(self):
+        usage = track_usage({
+            "model": "MiniMax-M4",
+            "usage": {
+                "prompt_tokens": 1000,
+                "completion_tokens": 100,
+                "prompt_tokens_details": {"cached_tokens": 200},
+            },
+        }, api_key="test-key")
+        self.assertAlmostEqual(usage["prompt_token_price"], 0.00064)
+        self.assertAlmostEqual(usage["completion_token_price"], 0.00031)
+        self.assertAlmostEqual(usage["cache_read_token_price"], 0.00001)
+        self.assertIsNone(usage["cache_write_token_price"])
+
     def test_m27_cache_pricing(self):
         response = {
             "model": "MiniMax-M2.7",
