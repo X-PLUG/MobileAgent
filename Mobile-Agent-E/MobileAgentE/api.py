@@ -5,6 +5,7 @@ import json
 
 
 MINIMAX_PRICING_USD = {
+    "MiniMax-M4": {"input": 0.80, "output": 3.10, "cache_read": 0.05, "cache_write": None},
     "MiniMax-M3": {"input": 0.6, "output": 2.4, "cache_read": 0.12, "cache_write": None},
     "MiniMax-M2.7": {"input": 0.3, "output": 1.2, "cache_read": 0.06, "cache_write": 0.375},
 }
@@ -62,7 +63,7 @@ def track_usage(res_json, api_key):
         elif "claude" in model:
             prompt_token_price = (3 / 1000000) * prompt_tokens
             completion_token_price = (15 / 1000000) * completion_tokens
-        elif model in ("MiniMax-M3", "MiniMax-M2.7"):
+        elif model in MINIMAX_PRICING_USD:
             billable_input_tokens = prompt_tokens
             if openai_usage:
                 billable_input_tokens = max(prompt_tokens - cache_read_tokens, 0)
