@@ -48,7 +48,7 @@ GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", default=None)
 CLAUDE_API_URL = "https://api.anthropic.com/v1/messages"
 CLAUDE_API_KEY = os.environ.get("CLAUDE_API_KEY", default=None)
 
-MINIMAX_MODELS = ("MiniMax-M3", "MiniMax-M2.7")
+MINIMAX_MODELS = ("MiniMax-M4", "MiniMax-M3", "MiniMax-M2.7")
 MINIMAX_MODEL = os.environ.get("MINIMAX_MODEL", default="MiniMax-M3")
 assert MINIMAX_MODEL in MINIMAX_MODELS, "Unknown MINIMAX_MODEL"
 MINIMAX_API_PROTOCOL = os.environ.get("MINIMAX_API_PROTOCOL", default="anthropic").lower()
@@ -67,7 +67,7 @@ MINIMAX_THINKING = os.environ.get(
 if MINIMAX_MODEL == "MiniMax-M3":
     assert MINIMAX_THINKING in ("adaptive", "disabled"), "Unknown MINIMAX_THINKING"
 else:
-    assert MINIMAX_THINKING == "always_on", "MiniMax-M2.7 thinking is always on"
+    assert MINIMAX_THINKING == "always_on", f"{MINIMAX_MODEL} thinking is always on"
 
 if BACKBONE_TYPE == "OpenAI":
     REASONING_MODEL = "gpt-4o-2024-11-20"
