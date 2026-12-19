@@ -573,24 +573,27 @@ class Agent:
 
         for _ in range(5):
             response = self._step()
-            action_info, parse_obs = self._handle_response(response)
-            action_key = action_info["tool_call"]["arguments"]["action"]
-            if action_key == "answer":
-                break
+            action_info, parse_obs = self._handle_response(response or "")
+            if parse_obs != "SUCCESS":
+                continue
+            arguments = action_info["tool_call"]["arguments"]
+            if not isinstance(arguments, dict) or arguments.get("action") != "answer":
+                continue
+            if not isinstance(arguments.get("text"), str):
+                continue
 
-        if action_key == "answer":
             action_info.update(state)
-            return response, action_key, action_info, ""
-        else:
-            think_content = ""
-            if action_info is not None:
-                print(action_info)
-                think_content = action_info["action_text"]
-            response = f"Action: {think_content}"+" However, MAX steps reached, I need to answer.\n<tool_call>\n{\"name\": \"web\", \"arguments\": {\"action\": \"answer\", \"text\": \"Terminated due to step limit. Insufficient information to answer.\", \"conclusion\": \"{think_content} However, MAX steps reached, I need to answer. Terminated due to step limit. Insufficient information to answer.\"}}\n</tool_call>"
-            action_info, parse_obs = self._handle_response(response)
-            action_key = action_info["tool_call"]["arguments"]["action"]
-            action_info.update(state)
-            return response, action_key, action_info, ""
+            return response, "answer", action_info, ""
+
+        think_content = (action_info or {}).get("action_text", "")
+        action_text = f"{think_content} However, MAX steps reached, I need to answer.".strip()
+        text = "Terminated due to step limit. Insufficient information to answer."
+        tool_call = {
+            "name": "web",
+            "arguments": {"action": "answer", "text": text, "conclusion": f"{action_text} {text}"},
+        }
+        response = f"Action: {action_text}\n<tool_call>\n{json.dumps(tool_call)}\n</tool_call>"
+        return response, "answer", {"action_text": action_text, "tool_call": tool_call, **state}, ""
 
 
     async def exec_action(self, action_key, info, it):
