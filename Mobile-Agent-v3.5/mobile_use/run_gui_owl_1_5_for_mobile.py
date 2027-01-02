@@ -308,6 +308,12 @@ def main():
                 adb_tools.back()
             elif button == "Home":
                 adb_tools.home()
+            elif button == "Enter":
+                adb_tools.enter()
+            elif button == "Menu":
+                adb_tools.menu()
+            else:
+                print(f"[WARN] Unsupported system button: {button}")
 
         elif action_type == "wait":
             wait_time = action_parameter.get("time", 2)
