@@ -137,6 +137,14 @@ class AdbTools:
             "-c android.intent.category.HOME"
         )
 
+    def enter(self):
+        """Press the Enter key (KEYCODE_ENTER)."""
+        self._run("shell input keyevent 66")
+
+    def menu(self):
+        """Open the recent apps screen (KEYCODE_APP_SWITCH), which the prompt calls the application background menu."""
+        self._run("shell input keyevent 187")
+
     def type(self, text):
         """
         Type text via ADB Keyboard (supports CJK and Latin characters).
